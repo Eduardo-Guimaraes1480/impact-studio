@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impact Studio DAW</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+
+    <header class="transport-bar">
+        <div class="logo">IMPACT STUDIO</div>
+        
+        <div class="controls">
+            <button id="btn-play" class="transport-btn"><i class="fas fa-play"></i></button>
+            <button id="btn-stop" class="transport-btn"><i class="fas fa-stop"></i></button>
+            <button id="btn-rec" class="transport-btn rec"><i class="fas fa-circle"></i></button>
+        </div>
+
+        <div class="lcd-display">
+            <div class="bpm-box">
+                <label>BPM</label>
+                <input type="number" id="bpm-input" value="128" min="60" max="200">
+            </div>
+            <div class="time-display">00:00:00</div>
+        </div>
+    </header>
+
+    <div class="workspace">
+        <aside class="sidebar">
+            <div class="browser-header">Browser</div>
+            <ul class="file-tree">
+                <li>📂 Packs</li>
+                <li>📂 Instruments</li>
+                <li>📂 Projects</li>
+            </ul>
+        </aside>
+
+        <main class="main-window">
+            
+            <div class="window-container" id="channel-rack">
+                <div class="window-header">
+                    <span>Channel Rack</span>
+                    <div class="window-controls">_ □ X</div>
+                </div>
+                
+                <div class="rack-content" id="rack-rows">
+                    </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

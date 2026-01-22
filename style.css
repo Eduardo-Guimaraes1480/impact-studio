@@ -1,0 +1,261 @@
+:root {
+    --bg-dark: #1e1e1e;
+    --bg-panel: #2d2d2d;
+    --bg-light: #3e3e3e;
+    --accent: #f39c12; /* Laranja estilo FL */
+    --step-off: #4a4a4a;
+    --step-on: #e6e6e6; /* Cor do passo ativo */
+    --text-main: #dcdcdc;
+    --led-green: #2ecc71;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Roboto', sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* --- Transport Bar --- */
+.transport-bar {
+    height: 60px;
+    background: #252525;
+    border-bottom: 2px solid #111;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 20px;
+    box-shadow: 0 2px 0 #000;
+    z-index: 10;
+}
+
+.logo { font-family: 'Roboto Mono', monospace; font-weight: bold; color: var(--accent); letter-spacing: 2px; }
+
+.transport-btn {
+    background: linear-gradient(180deg, #444, #222);
+    border: 1px solid #111;
+    color: #888;
+    width: 40px;
+    height: 35px;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 2px 2px rgba(0,0,0,0.5);
+}
+
+.transport-btn:active, .transport-btn.active {
+    background: #111;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+    color: var(--accent);
+}
+
+.transport-btn.rec.active { color: #e74c3c; }
+
+.lcd-display {
+    background: #000;
+    border: 2px solid #555;
+    border-radius: 4px;
+    padding: 5px 15px;
+    display: flex;
+    gap: 15px;
+    font-family: 'Roboto Mono', monospace;
+    color: var(--accent);
+}
+
+.bpm-box input {
+    background: transparent;
+    border: none;
+    color: var(--accent);
+    width: 40px;
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+/* --- Layout Principal --- */
+.workspace {
+    display: flex;
+    flex: 1;
+    height: calc(100% - 60px);
+}
+
+.sidebar {
+    width: 250px;
+    background: #222;
+    border-right: 1px solid #111;
+    padding: 10px;
+    font-size: 0.9rem;
+}
+
+.main-window {
+    flex: 1;
+    background: #181818; /* Fundo do workspace */
+    position: relative;
+    padding: 20px;
+    overflow: auto;
+}
+
+/* --- Channel Rack Window --- */
+.window-container {
+    background: var(--bg-panel);
+    border: 1px solid #444;
+    border-radius: 4px;
+    width: 800px;
+    /* box-shadow: 0 10px 20px rgba(0,0,0,0.5);  <-- ISSO PESA MUITO */
+    box-shadow: 0 4px 0px #111; /* Sombra sólida é leve */
+}
+
+.window-header {
+    background: linear-gradient(90deg, #333, #222);
+    padding: 5px 10px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: #aaa;
+    border-bottom: 1px solid #111;
+    cursor: move;
+}
+
+.rack-content {
+    padding: 10px;
+    background: #2a2a2a;
+}
+
+/* --- Canais e Sequencer --- */
+.channel-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    height: 40px;
+    background: #262626;
+    border-radius: 3px;
+    padding: 2px;
+}
+
+.channel-controls {
+    width: 180px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    gap: 10px;
+    background: #333;
+    height: 100%;
+    margin-right: 5px;
+    border-radius: 3px 0 0 3px;
+    border-right: 2px solid #111;
+}
+
+.channel-name {
+    flex: 1;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: #ddd;
+    cursor: pointer;
+}
+
+.knob-placeholder {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #555, #222);
+    border: 1px solid #000;
+}
+
+.sequencer-steps {
+    display: flex;
+    gap: 2px;
+}
+
+.step-btn {
+    width: 25px;
+    height: 36px;
+    background: var(--step-off);
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    /* Sombra simples sólida */
+    box-shadow: 0 2px 0 #111; 
+}
+
+.step-btn.active {
+    background: var(--step-on);
+    /* Glow simples, sem blur alto */
+    box-shadow: 0 0 2px var(--step-on); 
+}
+
+/* Agrupamento de 4 em 4 steps (visual clássico) */
+.step-btn:nth-child(4n+1), .step-btn:nth-child(4n+2), .step-btn:nth-child(4n+3), .step-btn:nth-child(4n+4) {
+    background: #4a4a4a; /* Cinza escuro */
+}
+/* Alternar cor a cada 4 steps para facilitar leitura */
+.step-btn:nth-child(n+5):nth-child(-n+8),
+.step-btn:nth-child(n+13):nth-child(-n+16) {
+   background: #3a3a3a; /* Cinza um pouco mais escuro */
+}
+
+/* Atualização para style.css */
+
+.channel-controls {
+    width: 200px; /* Um pouco mais largo para caber o slider */
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    gap: 8px;
+    background: #333;
+    height: 100%;
+    margin-right: 5px;
+    border-radius: 3px 0 0 3px;
+    border-right: 2px solid #111;
+}
+
+.control-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Botão de Mute (Estilo LED) */
+.mute-btn {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid #000;
+    background: var(--led-green); /* Verde = Ligado */
+    cursor: pointer;
+    box-shadow: 0 0 5px var(--led-green);
+}
+
+.mute-btn.muted {
+    background: #555; /* Cinza = Mudo */
+    box-shadow: none;
+}
+
+/* Slider de Volume Estilo Fader Horizontal */
+.vol-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 60px;
+    height: 4px;
+    background: #111;
+    border-radius: 2px;
+    outline: none;
+}
+
+.vol-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 10px;
+    height: 10px;
+    background: #ccc;
+    border-radius: 2px;
+    cursor: ew-resize;
+    box-shadow: 0 2px 2px rgba(0,0,0,0.5);
+}
+
+/* Destaque visual quando o passo está tocando */
+.step-btn.playing {
+    border: 1px solid #fff;
+    filter: brightness(1.5);
+}
