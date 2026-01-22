@@ -28,10 +28,10 @@ body {
     border-bottom: 2px solid #111;
     display: flex;
     align-items: center;
-    padding: 0 20px;
-    gap: 20px;
+    padding: 0 15px; /* Reduzi padding lateral levemente */
+    gap: 15px;      /* Reduzi gap para caber tudo em telas menores */
     box-shadow: 0 2px 0 #000;
-    z-index: 10;
+    white-space: nowrap; /* Impede que quebre linha */
 }
 
 .logo { font-family: 'Roboto Mono', monospace; font-weight: bold; color: var(--accent); letter-spacing: 2px; }
@@ -106,6 +106,10 @@ body {
     width: 800px;
     /* box-shadow: 0 10px 20px rgba(0,0,0,0.5);  <-- ISSO PESA MUITO */
     box-shadow: 0 4px 0px #111; /* Sombra sólida é leve */
+    min-width: 200px;
+    min-height: 100px;
+    display: flex;       /* Garante que o header e o content fiquem em coluna */
+    flex-direction: column;
 }
 
 .window-header {
@@ -122,6 +126,8 @@ body {
 .rack-content {
     padding: 10px;
     background: #2a2a2a;
+    flex: 1; /* Ocupa o resto da janela */
+    min-height: 150px; /* Garante altura mínima para não ficar vazio visualmente */
 }
 
 /* --- Canais e Sequencer --- */
@@ -133,6 +139,12 @@ body {
     background: #262626;
     border-radius: 3px;
     padding: 2px;
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* Espaço entre os botões */
 }
 
 .channel-controls {
@@ -258,4 +270,391 @@ body {
 .step-btn.playing {
     border: 1px solid #fff;
     filter: brightness(1.5);
+}
+
+/* style.css - Adicione ou substitua estas seções */
+
+/* --- Window Toggles (Barra de Topo) --- */
+.window-toggles {
+    display: flex;
+    gap: 5px;
+    padding: 0 15px;
+    border-right: 1px solid #333;
+}
+
+.win-btn {
+    background: #333;
+    border: 1px solid #111;
+    color: #888;
+    width: 30px;
+    height: 30px;
+    border-radius: 3px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.win-btn:hover { color: #fff; background: #444; }
+.win-btn.active { 
+    background: #555; 
+    color: var(--accent); 
+    border-color: var(--accent);
+}
+
+.sep { width: 1px; height: 30px; background: #111; margin: 0 10px; }
+
+/* --- Sistema de Janelas Flutuantes --- */
+.window-container {
+    position: absolute; /* Permite arrastar */
+    background: var(--bg-panel);
+    border: 1px solid #444;
+    border-radius: 4px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+}
+
+.window-container.hidden { display: none; }
+
+.window-header {
+    background: #333;
+    border-bottom: 1px solid #111;
+    padding: 4px 8px;
+    color: #ccc;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: grab; /* Cursor de mãozinha para arrastar */
+    display: flex;
+    justify-content: space-between;
+}
+
+.window-header:active { cursor: grabbing; }
+
+/* --- Estilo do MIXER --- */
+.mixer-content {
+    display: flex;
+    padding: 10px;
+    background: #222;
+    height: 250px;
+    gap: 2px;
+}
+
+.mixer-track {
+    width: 40px;
+    background: #2a2a2a;
+    border: 1px solid #111;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 5px 0;
+    position: relative;
+}
+
+.mixer-track.master { width: 50px; background: #252525; border: 1px solid #444; }
+
+.track-name { font-size: 9px; color: #aaa; margin-bottom: 5px; writing-mode: vertical-lr; transform: rotate(180deg); }
+
+.fader-track {
+    width: 6px;
+    height: 120px;
+    background: #111;
+    border-radius: 3px;
+    position: relative;
+    margin-top: auto;
+    margin-bottom: 10px;
+}
+
+.fader-handle {
+    width: 20px;
+    height: 30px;
+    background: linear-gradient(180deg, #555, #333);
+    border: 1px solid #000;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 20%; /* Posição simulada */
+    border-radius: 2px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    cursor: ns-resize;
+}
+
+.fader-handle::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 2px; right: 2px;
+    height: 1px;
+    background: #000;
+}
+
+/* --- Estilo da PLAYLIST --- */
+.playlist-body {
+    display: flex;
+    height: 100%;
+    background: #1a1a1a;
+}
+
+.playlist-tracks {
+    width: 100px;
+    background: #2d2d2d;
+    border-right: 2px solid #111;
+}
+
+.track-header {
+    height: 40px;
+    border-bottom: 1px solid #111;
+    color: #888;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    padding-left: 5px;
+    background: #333;
+}
+
+.playlist-grid {
+    flex: 1;
+    background-image: 
+        linear-gradient(#222 1px, transparent 1px),
+        linear-gradient(90deg, #222 1px, transparent 1px);
+    background-size: 100% 40px, 40px 100%; /* Linhas horizontais e verticais */
+    position: relative;
+}
+
+/* style.css - Adicione ao final ou substitua */
+
+/* --- PIANO ROLL --- */
+.piano-body {
+    display: flex;
+    height: 100%;
+    background: #222;
+    overflow: hidden;
+}
+
+.piano-keys {
+    width: 60px;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    border-right: 2px solid #111;
+}
+
+.key {
+    flex: 1; /* Distribui altura igualmente */
+    border-bottom: 1px solid #444;
+    cursor: pointer;
+    position: relative;
+}
+
+.key.white { background: #ddd; }
+.key.white:active, .key.white.active { background: #fff; }
+
+.key.black { 
+    background: #333; 
+    height: 60%; /* Visualmente menor */
+    z-index: 2;
+    color: #fff;
+    font-size: 8px;
+    display: flex;
+    align-items: center;
+    padding-left: 2px;
+}
+.key.black:active, .key.black.active { background: #555; }
+
+.piano-grid-scroll {
+    flex: 1;
+    overflow: auto;
+    background: #1e1e1e;
+    position: relative;
+}
+
+.piano-grid {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 600px; /* Largura fixa para scroll horizontal */
+    background-size: 40px 100%; /* Largura de cada passo */
+    background-image: linear-gradient(90deg, #2d2d2d 1px, transparent 1px);
+}
+
+.piano-row {
+    flex: 1;
+    display: flex;
+    border-bottom: 1px solid #2a2a2a;
+}
+/* Linhas pretas do grid mais escuras */
+.piano-row.black-row { background: #242424; }
+
+.piano-cell {
+    width: 40px; /* Largura do passo */
+    height: 100%;
+    border-right: 1px solid #2a2a2a;
+    cursor: pointer;
+}
+
+.piano-cell:hover { background: rgba(255,255,255,0.05); }
+
+.piano-cell.active {
+    background: var(--led-green);
+    border: 1px solid #fff;
+    box-shadow: 0 0 5px var(--led-green);
+}
+
+/* --- MIXER FUNCTIONAL (Slider Vertical) --- */
+.mixer-content {
+    display: flex;
+    padding: 10px;
+    background: #222;
+    height: 250px;
+    gap: 5px;
+    overflow-x: auto;
+}
+
+.mixer-ch {
+    width: 50px;
+    background: #282828;
+    border: 1px solid #111;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0;
+}
+
+.mixer-slider-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+/* Truque para slider vertical cross-browser leve */
+.v-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 150px; /* Comprimento */
+    height: 6px;  /* Grossura */
+    background: #111;
+    border-radius: 3px;
+    outline: none;
+    transform: rotate(-90deg); /* Rotaciona */
+}
+
+.v-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 15px;
+    height: 30px; /* Handle estilo fader */
+    background: #ccc;
+    border: 1px solid #000;
+    border-radius: 2px;
+    cursor: ns-resize;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.ch-label {
+    font-size: 10px;
+    color: #888;
+    margin-top: 5px;
+    text-align: center;
+}
+
+/* style.css - Adições */
+
+/* Botão PAT/SONG estilo FL */
+.mode-btn {
+    background: #444;
+    color: var(--accent);
+    border: 1px solid #000;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: bold;
+    border-radius: 3px;
+    cursor: pointer;
+    width: 50px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+/* Ajuste fino no botão PAT para alinhar com Play/Stop */
+.mode-btn {
+    height: 35px; /* Mesma altura dos botões de transporte */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 5px;
+}
+
+.mode-btn.song-mode {
+    background: var(--led-green); /* Verde quando em Song */
+    color: #000;
+    box-shadow: 0 0 5px var(--led-green);
+}
+
+/* --- PLAYLIST STYLING --- */
+.playlist-body { display: flex; height: 100%; background: #181818; overflow: hidden; }
+
+.playlist-tracks {
+    width: 80px;
+    background: #252525;
+    border-right: 2px solid #111;
+    display: flex;
+    flex-direction: column;
+}
+
+.pl-track-head {
+    height: 40px;
+    border-bottom: 1px solid #111;
+    color: #888;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #333;
+}
+
+.playlist-grid-area {
+    flex: 1;
+    background: #1e1e1e;
+    overflow: auto;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.pl-track-row {
+    height: 40px; /* Mesma altura do header */
+    display: flex;
+    border-bottom: 1px solid #2a2a2a;
+    background-image: linear-gradient(90deg, #2a2a2a 1px, transparent 1px);
+    background-size: 60px 100%; /* Cada bloco = 60px de largura */
+}
+
+/* O BLOCO QUE VOCÊ PINTA */
+.pl-clip {
+    width: 60px; /* Representa 1 Compasso (16 steps) */
+    height: 100%;
+    background: rgba(243, 156, 18, 0.3); /* Laranja transparente */
+    border: 1px solid var(--accent);
+    box-sizing: border-box;
+    cursor: pointer;
+    position: relative;
+    color: #000;
+    font-size: 10px;
+    font-weight: bold;
+    user-select: none;
+}
+
+.pl-clip.active {
+    background: var(--accent); /* Sólido quando ativo */
+    box-shadow: 0 0 5px var(--accent);
+}
+
+.pl-clip:hover { background: rgba(243, 156, 18, 0.6); }
+
+/* Playhead Visual (Opcional Futuro) */
+.play-cursor {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: #f00;
+    z-index: 10;
+    pointer-events: none;
 }

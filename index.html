@@ -11,48 +11,70 @@
 <body>
 
     <header class="transport-bar">
-        <div class="logo">IMPACT STUDIO</div>
+        <div class="logo">IMPACT</div>
         
+        <div class="window-toggles">
+            <button id="btn-toggle-playlist" class="win-btn" title="Playlist (F5)"><i class="fas fa-th-list"></i></button>
+            <button id="btn-toggle-pianoroll" class="win-btn" title="Piano Roll (F7)"><i class="fas fa-keyboard"></i></button>
+            <button id="btn-toggle-rack" class="win-btn active" title="Channel Rack (F6)"><i class="fas fa-bars"></i></button>
+            <button id="btn-toggle-mixer" class="win-btn" title="Mixer (F9)"><i class="fas fa-sliders-h"></i></button>
+        </div>
+        <div class="sep"></div>
         <div class="controls">
+            <button id="btn-mode" class="mode-btn" title="Switch Pattern/Song Mode">PAT</button>
+            <div class="sep"></div>
             <button id="btn-play" class="transport-btn"><i class="fas fa-play"></i></button>
             <button id="btn-stop" class="transport-btn"><i class="fas fa-stop"></i></button>
             <button id="btn-rec" class="transport-btn rec"><i class="fas fa-circle"></i></button>
         </div>
-
         <div class="lcd-display">
             <div class="bpm-box">
                 <label>BPM</label>
                 <input type="number" id="bpm-input" value="128" min="60" max="200">
             </div>
-            <div class="time-display">00:00:00</div>
+            <div class="time-display" id="time-display">0:00</div> 
         </div>
     </header>
 
-    <div class="workspace">
+    <div class="workspace" id="workspace">
         <aside class="sidebar">
             <div class="browser-header">Browser</div>
             <ul class="file-tree">
-                <li>📂 Packs</li>
-                <li>📂 Instruments</li>
-                <li>📂 Projects</li>
+                <li><i class="fas fa-folder"></i> Packs</li>
+                <li><i class="fas fa-folder"></i> Instruments</li>
+                <li><i class="fas fa-folder"></i> Projects</li>
             </ul>
         </aside>
 
-        <main class="main-window">
-            
-            <div class="window-container" id="channel-rack">
-                <div class="window-header">
-                    <span>Channel Rack</span>
-                    <div class="window-controls">_ □ X</div>
-                </div>
-                
-                <div class="rack-content" id="rack-rows">
+        <div class="window-container draggable" id="window-rack" style="top: 20px; left: 270px; z-index: 10;">
+            <div class="window-header"><span>Channel Rack - Pattern 1</span><div class="win-controls"><span class="win-close">X</span></div></div>
+            <div class="rack-content" id="rack-rows"></div>
+        </div>
+
+        <div class="window-container draggable hidden" id="window-mixer" style="top: 250px; left: 300px; width: 400px; z-index: 11;">
+            <div class="window-header"><span>Mixer</span><div class="win-controls"><span class="win-close">X</span></div></div>
+            <div class="mixer-content" id="mixer-channels"></div>
+        </div>
+
+        <div class="window-container draggable hidden" id="window-pianoroll" style="top: 50px; left: 350px; width: 600px; height: 400px; z-index: 12;">
+            <div class="window-header"><span>Piano Roll - Melody</span><div class="win-controls"><span class="win-close">X</span></div></div>
+            <div class="piano-body">
+                <div class="piano-keys" id="piano-keys-container"></div>
+                <div class="piano-grid-scroll"><div class="piano-grid" id="piano-grid-container"></div></div>
+            </div>
+        </div>
+
+        <div class="window-container draggable hidden" id="window-playlist" style="top: 100px; left: 400px; width: 600px; height: 350px; z-index: 9;">
+            <div class="window-header"><span>Playlist - Arrangement</span><div class="win-controls"><span class="win-close">X</span></div></div>
+            <div class="playlist-body">
+                <div class="playlist-tracks" id="playlist-tracks-header">
+                    </div>
+                <div class="playlist-grid-area" id="playlist-grid-area">
                     </div>
             </div>
+        </div>
 
-        </main>
     </div>
-
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <script type="module" src="js/main.js"></script>
 </body>

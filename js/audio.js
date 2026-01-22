@@ -1,91 +1,81 @@
 // js/audio.js
-// VERSÃO V3: Ultra-Lite + Controle de Volume
+// VERSÃO V5: Limiter de Polifonia + Buffer Otimizado
 
 const instruments = {};
-const channelGains = {}; // Para controlar volume individual
+const channelGains = {}; 
 let initialized = false;
 
-export function isInitialized() {
-    return initialized;
-}
+export function isInitialized() { return initialized; }
 
 export async function initAudio() {
     if (initialized) return;
 
+    // OTIMIZAÇÃO 1: Aumentar o LookAhead (Buffer)
+    // Dá mais tempo para a CPU processar antes de tocar. 
+    // Reduz "crackling" em PCs mais lentos.
+    Tone.context.lookAhead = 0.1; 
+
     await Tone.start();
     Tone.Transport.bpm.value = 128;
-    
-    // Master Volume: Reduz um pouco para não distorcer
     Tone.Destination.volume.value = -2;
 
-    console.log("Audio Engine: Starting Lite Mode V3");
+    console.log("Audio Engine: Polyphony Optimized");
 
-    // Função auxiliar para criar canal com volume
-    const createChannel = (name, synth) => {
-        const gain = new Tone.Gain(1).toDestination();
+    const createChannel = (name, synth, vol = 1) => {
+        const gain = new Tone.Gain(vol).toDestination();
         synth.connect(gain);
         instruments[name] = synth;
         channelGains[name] = gain;
     };
 
-    // 1. KICK (Bumbo) - Oscilador Senoidal Simples
+    // Bateria (Leve)
     createChannel('Kick', new Tone.MembraneSynth({
         pitchDecay: 0.05, octaves: 4, oscillator: { type: "sine" },
         envelope: { attack: 0.001, decay: 0.4, sustain: 0.01, release: 1.4 }
     }));
 
-    // 2. SNARE (Caixa) - Ruído Branco
     createChannel('Snare', new Tone.NoiseSynth({
-        noise: { type: 'white' },
-        envelope: { attack: 0.001, decay: 0.2, sustain: 0 }
+        noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.2 }
     }));
 
-    // 3. HIHAT (Chimbal) - Ruído Filtrado (Leve)
-    // Criamos o filtro e conectamos ao Gain do canal depois
-    const hatSynth = new Tone.NoiseSynth({
-        noise: { type: 'white' },
-        envelope: { attack: 0.001, decay: 0.05, sustain: 0 }
-    });
+    const hatSynth = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.05 } });
     const hatFilter = new Tone.Filter(8000, "highpass");
-    
-    // Conexão manual: Synth -> Filter -> Gain -> Destination
-    const hatGain = new Tone.Gain(0.6).toDestination(); // Volume base menor
-    hatSynth.connect(hatFilter);
-    hatFilter.connect(hatGain);
-    
-    instruments['HiHat'] = hatSynth;
-    channelGains['HiHat'] = hatGain;
+    const hatGain = new Tone.Gain(0.6).toDestination();
+    hatSynth.connect(hatFilter); hatFilter.connect(hatGain);
+    instruments['HiHat'] = hatSynth; channelGains['HiHat'] = hatGain;
 
-    // 4. CLAP (Palmas)
     createChannel('Clap', new Tone.NoiseSynth({
-        noise: { type: 'pink' },
-        envelope: { attack: 0.001, decay: 0.1, sustain: 0 }
+        noise: { type: 'pink' }, envelope: { attack: 0.001, decay: 0.1 }
     }));
+
+    // OTIMIZAÇÃO 2: Limitar Polifonia
+    // maxPolyphony: 6 impede que o PC tente calcular 20 notas ao mesmo tempo.
+    const polySynth = new Tone.PolySynth(Tone.Synth, {
+        maxPolyphony: 6, // <--- O SEGREDO DA PERFORMANCE
+        oscillator: { type: "triangle" },
+        envelope: { attack: 0.02, decay: 0.1, sustain: 0.3, release: 0.5 } // Release curto ajuda limpar vozes
+    });
+    createChannel('Melody', polySynth, 0.8);
 
     initialized = true;
 }
 
-export function playSound(name, time) {
+export function playSound(name, time, note = null) {
     if (!initialized || !instruments[name]) return;
-
+    
     try {
-        if (name === 'Kick') instruments[name].triggerAttackRelease("C1", "8n", time);
+        if (name === 'Melody' && note) {
+            instruments[name].triggerAttackRelease(note, "8n", time);
+        }
+        else if (name === 'Kick') instruments[name].triggerAttackRelease("C1", "8n", time);
         else if (name === 'Snare') instruments[name].triggerAttackRelease("8n", time);
         else if (name === 'HiHat') instruments[name].triggerAttackRelease("32n", time);
         else if (name === 'Clap') instruments[name].triggerAttackRelease("16n", time);
-    } catch (e) {
-        // Ignora erros de sobreposição para não travar
-    }
+    } catch (e) { }
 }
 
-// Novas Funções de Controle
 export function setVolume(name, value) {
-    // value vem de 0 a 100. Convertemos para decibeis ou ganho linear
-    // 0 = mudo, 100 = ganho 1
-    if (channelGains[name]) {
-        // Rampa suave para evitar "cliques" no áudio
-        channelGains[name].gain.rampTo(value / 100, 0.1);
-    }
+    if (channelGains[name]) channelGains[name].gain.rampTo(value / 100, 0.1);
 }
 
 export function togglePlay(isPlaying) {
@@ -97,6 +87,4 @@ export function togglePlay(isPlaying) {
     }
 }
 
-export function setBPM(bpm) {
-    Tone.Transport.bpm.value = bpm;
-}
+export function setBPM(bpm) { Tone.Transport.bpm.value = bpm; }
